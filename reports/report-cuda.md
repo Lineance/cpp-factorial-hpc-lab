@@ -64,6 +64,8 @@ $ ./build/factorial_simple 10000
 3. 与传统GMP计时比较
 4. 输出内容到文件
 
+BUG: 由于其32K limitation，超过50000无法计算，固该版本只作为进阶功能实现的参考
+
 ```bash
 $ ./build/factorial 10000
     10000! 的估算大小: 0 MB
@@ -106,3 +108,4 @@ $ ./build/factorial 10000
 ```
 
 ### Appendix
+see code here [simple_version](src/CGBN/factorial_simple.cu)、[full_version](src/CGBN/factorial_full.cu)
