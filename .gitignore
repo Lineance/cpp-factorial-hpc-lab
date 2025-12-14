@@ -9,6 +9,9 @@
 .vscode/
 *.code-workspace
 
+build/
+lib/
+
 *.swp
 *.swo
 *~
