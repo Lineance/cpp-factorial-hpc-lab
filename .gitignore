@@ -12,6 +12,8 @@
 build/
 lib/
 
+成员总结.md
+
 *.swp
 *.swo
 *~
