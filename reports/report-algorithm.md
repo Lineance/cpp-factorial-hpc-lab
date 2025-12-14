@@ -510,3 +510,4 @@ $$
 #### Misc
 + 来看看2004年的比赛，http://www.luschny.de/math/factorial/conclusions.html
 + 同样的，本篇主要思路来源 http://www.luschny.de/math/factorial/FastFactorialFunctions.htm 里面也有一些其他方法
++ 参考 https://www.hvks.com/Numerical/Downloads/HVE%20Fast%20Factorial%20in%20arbitrary%20precision.pdf
