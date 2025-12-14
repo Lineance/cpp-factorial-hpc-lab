@@ -1,3 +1,7 @@
+/**
+ * @author     Lensit
+ */
+
 #include <iostream>
 #include <vector>
 #include <chrono>

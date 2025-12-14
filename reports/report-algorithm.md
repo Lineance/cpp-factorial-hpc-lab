@@ -1,3 +1,9 @@
+---
+author: LengA, Lensit
+---
+
+## 阶乘计算算法分析
+
 ### 单线程/多线程二进制分割算法
 ---
 二进制分割法属于**分治**算法，用于计算大整数乘积.对于阶乘，将连续整数序列递归地分成两个大致相等的部分，分别计算后再相乘.
@@ -490,3 +496,17 @@ $\text{Swing}$数计算：$O(\pi(n)\log n)$
 $$
 O(n \log^2 n \log \log n)
 $$
+
+### Appendix
+
+使用从零开始实现的版本:
+
+
+使用GMP乘法:
++ [split_recursive](../src/GMP/factorial_split_recursive.cpp)
++ [split_recursive_thread](../src/GMP/factorial_split_recursive_thread.cpp)
++ [prime_swing](../src/GMP/factorial_prime_swing.cpp)
+
+#### Misc
++ 来看看2004年的比赛，http://www.luschny.de/math/factorial/conclusions.html
++ 同样的，本篇主要思路来源 http://www.luschny.de/math/factorial/FastFactorialFunctions.htm 里面也有一些其他方法

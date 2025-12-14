@@ -1,3 +1,7 @@
+---
+author: Lensit
+---
+
 ## Cuda for factorial
 
 ### 简要
@@ -186,11 +190,11 @@ $ ./build/factorial 10000
 
 ### Appendix
 
-see the codes here [simple_version](src/CGBN/factorial_simple.cu)、[full_version](src/CGBN/factorial_full.cu)
+see the codes here [simple_version](../src/CGBN/factorial_simple.cu)、[full_version](../src/CGBN/factorial_full.cu)
 
 #### Misc
 1. 关于 **CGBN**? : 不更新已经很久，非常不推荐使用，几乎只能自行查看README和提供的samples。并且在新进cuda更新的过程中又出现了很多问题(详见github issue)，更不要说在官方文档里都承认部分API如cgbn_mul不是最优，故本项目只利用了幂方计算的模块。再者每个 params 实例化都会生成一份独立代码，导致编译非常非常慢，生成二进制可执行文件也不小。
 2. 关于 **future**? :  硬件层面真正意义上的创新优化可见[^1]。
-3. 关于 **ai**? : 代码基本上是vibe出来的，迭代过多个版本，起初试图使用main.cpp+link的方式，可是宏重复定义问题频繁发生，故抛弃。后期代码经过不少人工审阅debug，具体在于时效性问题—CGBN_cpu已经不在被支持，而是强制include GMP，以及网上资料太少，ai写的代码幻觉严重。
+3. 关于 **ai**? : 代码基本上是vibe出来的，迭代过多个版本，起初试图使用main.cpp多文件make的方式，可是宏重复定义问题频繁发生，故抛弃。后期代码经过不少人工审阅debug，具体在于时效性问题—CGBN_cpu已经不在被支持，而是强制include GMP，以及网上资料太少，ai写的代码幻觉严重。
 4. 关于 **limitation**? : 位数 ≤ 32K 且是 32 倍数是硬伤，注定了不能完成10^8；并且CGBN跨尺寸拷贝性能极差，未来仍然有优化空间
 5. 关于 **面向对象**? : 还是算有很多面向对象的应用的吧，例如factorial_params_t官方sample里面推荐写成类，而不是#define，也涉及到GPU计算类等构造，但是承认面向对象纯度低是不争的事实，还是以性能导向使用模板元编程实现零成本抽象了。
