@@ -4,11 +4,11 @@
 
 for survey and background part [^1]，参考有xmp, CAMPARY等大数计算库，经过调研后选选用较新的CGBN[^2]方案。但是其实CGBN也是56年前的支持库，缺乏持续维护。
 
-受制于其32K位固有约束及笔者GPU硬件规格，CGBN在计算阶乘时有位数限制，且当前运行效率尚不及CPU平台的GMP。
+受制于其32K位固有约束及笔者GPU硬件规格，且CGBN在计算阶乘时有位数限制，当前运行效率尚不及CPU平台的GMP。
 
 然而，得益于其优良的并行化能力，在显存充足的大规模计算场景下，CGBN具备潜在性能优势。该推论获[^1]中表III（4096×4096位乘法对比）数据支持。
 
-主要基于algorithm part的PrimeSwing算法进行修改，
+基于algorithm part的PrimeSwing算法进行修改，
 
 ### 架构
 
@@ -189,7 +189,7 @@ $ ./build/factorial 10000
 see the codes here [simple_version](src/CGBN/factorial_simple.cu)、[full_version](src/CGBN/factorial_full.cu)
 
 #### Misc
-1. 关于 **CGBN**? : 不更新已经很久，非常不推荐使用，几乎只能自行查看README和提供的samples。并且在新进cuda更新的过程中又出现了很多问题(详见github issue)，更不要说在官方文档里都承认部分API如cgbn_mul不是最优，故本项目只利用了幂方计算的模块。
+1. 关于 **CGBN**? : 不更新已经很久，非常不推荐使用，几乎只能自行查看README和提供的samples。并且在新进cuda更新的过程中又出现了很多问题(详见github issue)，更不要说在官方文档里都承认部分API如cgbn_mul不是最优，故本项目只利用了幂方计算的模块。再者每个 params 实例化都会生成一份独立代码，导致编译非常非常慢，生成二进制可执行文件也不小。
 2. 关于 **future**? :  硬件层面真正意义上的创新优化可见[^1]。
 3. 关于 **ai**? : 代码基本上是vibe出来的，迭代过多个版本，起初试图使用main.cpp+link的方式，可是宏重复定义问题频繁发生，故抛弃。后期代码经过不少人工审阅debug，具体在于时效性问题—CGBN_cpu已经不在被支持，而是强制include GMP，以及网上资料太少，ai写的代码幻觉严重。
 4. 关于 **limitation**? : 位数 ≤ 32K 且是 32 倍数是硬伤，注定了不能完成10^8；并且CGBN跨尺寸拷贝性能极差，未来仍然有优化空间
