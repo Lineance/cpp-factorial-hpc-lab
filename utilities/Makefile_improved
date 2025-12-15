@@ -21,15 +21,19 @@ ARCH_OPTIMIZATION = -march=native -mtune=native
 SECURITY_OPTS = -fstack-protector-strong -D_FORTIFY_SOURCE=2
 FAST_MATH = -ffast-math -funsafe-math-optimizations
 
-# C++通用优化标志
+# C++优化标志（包含LTO，用于纯C++目标）
 CXX_OPTIMIZATIONS = $(OPTIMIZATION) $(ARCH_OPTIMIZATION) $(SECURITY_OPTS) \
                     -fomit-frame-pointer -funroll-loops -ftree-vectorize \
                     -flto=auto -pipe -fno-semantic-interposition
 
-# CUDA优化标志
+# CUDA专用优化标志（移除LTO相关选项）
+CUDA_XCOMPILER_OPTIMIZATIONS = $(OPTIMIZATION) $(ARCH_OPTIMIZATION) $(SECURITY_OPTS) \
+                    -fomit-frame-pointer -funroll-loops -ftree-vectorize \
+                    -pipe -fno-semantic-interposition
+
+# CUDA架构和目标优化
 CUDA_ARCH = -gencode arch=compute_80,code=sm_80 \
-            -gencode arch=compute_86,code=sm_86 \
-            -gencode arch=compute_89,code=compute_89
+            -gencode arch=compute_86,code=sm_86
 
 CUDA_OPTIMIZATIONS = -O3 --use_fast_math -ftz=true -prec-div=false -prec-sqrt=false \
                      --fmad=true -maxrregcount=64
@@ -47,13 +51,13 @@ $(BUILD)/cgbn_full: $(SRC)/CGBN/cgbn_full.cu | $(BUILD)
 	nvcc $(CUDA_ARCH) $(CUDA_OPTIMIZATIONS) -lineinfo \
 		-I./lib/cgbn/include -I/usr/include/x86_64-linux-gnu \
 		-L/usr/lib/x86_64-linux-gnu -lgmp $< -o $@ \
-		-Xcompiler="$(CXX_OPTIMIZATIONS)"
+		-Xcompiler="$(CUDA_XCOMPILER_OPTIMIZATIONS)"
 
 $(BUILD)/cgbn_simple: $(SRC)/CGBN/cgbn_simple.cu | $(BUILD)
 	nvcc $(CUDA_ARCH) $(CUDA_OPTIMIZATIONS) -lineinfo \
 		-I./lib/cgbn/include -I/usr/include/x86_64-linux-gnu \
 		-L/usr/lib/x86_64-linux-gnu -lgmp $< -o $@ \
-		-Xcompiler="$(CXX_OPTIMIZATIONS)"
+		-Xcompiler="$(CUDA_XCOMPILER_OPTIMIZATIONS)"
 
 # GMP基础程序 - 极致CPU性能优化
 $(BUILD)/gmp_split_recursive: $(SRC)/GMP/gmp_split_recursive.cpp | $(BUILD)
@@ -99,8 +103,8 @@ parallel:
 	$(MAKE) -j$(JOBS) all
 
 # 清理构建
-clean:
-	rm -rf $(BUILD)
+clean_%:
+	-rm -f $(BUILD)/$*
 
 # 安装依赖
 deps:

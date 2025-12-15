@@ -60,12 +60,19 @@ fft_basic: $(BUILD)/fft_basic
 $(BUILD)/fft_basic: $(SRC)/FFT/fft_basic.cpp | $(BUILD)
 	g++ -std=c++17 -O3 -march=native $< -o $@
 
-clean:
-	rm -rf $(BUILD)
+clean_%:
+	-rm -f $(BUILD)/$*
+
+# 更新伪目标声明
+.PHONY: all clean clean_all deps cgbn $(TARGETS) \
+        clean_cgbn_full clean_cgbn_simple \
+        clean_gmp_split_recursive clean_gmp_mpz_fac_ui \
+        clean_gmp_prime_swing clean_generate_swing_table \
+        clean_gmp_split_recursive_thread clean_fft_v1 clean_fft_basic
 
 # 安装依赖
 deps:
-	sudo apt-get update && sudo apt-get install -y libgmp-dev
+	sudo apt-get update && sudo apt-get install -y libgmp-dev libomp-dev
 
 # 下载CGBN库
 cgbn:
