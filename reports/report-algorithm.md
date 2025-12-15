@@ -4,42 +4,38 @@ author: LengA, Lensit
 
 ## 阶乘计算算法分析
 
-### 单线程/多线程二进制分割算法
+## 单线程/多线程二进制分割算法
 ---
 二进制分割法属于**分治**算法，用于计算大整数乘积.对于阶乘，将连续整数序列递归地分成两个大致相等的部分，分别计算后再相乘.
 
-#### 数学原理
+### 数学原理
 ---
-对于阶乘的定义
-$$
-n!=\prod_{k=1}^n{k}=1\times2\times3 \times\cdots\times k
-$$
-将其简单分解
+对于阶乘的定义，将其简单分解
 $$
 n!=\left(\prod_{k=1}^{\left\lfloor n/2 \right\rfloor}{k}\right)\left(\prod_{k=\left\lfloor n/2 \right\rfloor+1}^{n}{k}\right)
 $$
-为进一步分治，可以定义部分连积
+
+
+为进一步分治，可以定义**部分连积**
 $$
 P(a,b)=\prod_{k=a}^b k=a\times (a+1)\times (a+2)\times\cdots\times b,(a\leq b)
 $$
+
 可以给出递归算法
+
 $$
 P(n,m)=
 \begin{cases}
-\begin{align*}
-n\space,\space\operatorname{if}\space n=m
-\end{align*}
+n \space,\space\operatorname{if}\space n=m
 \\
-\begin{align*}
 P(m,\left\lfloor\frac{n+m}{2}\right\rfloor)\times
 P(\left\lfloor\frac{n+m}{2}\right\rfloor+1,m)\space,\operatorname{if}\space n\neq m
-\end{align*}
 \end{cases}
 $$
 
-#### 算法流程
+### 算法流程
 ---
-**单线程（`factorial.cpp`）** ：
+#### **单线程（`factorial.cpp`）** ：
 核心递归函数
 ```C++
 // 计算范围 (n, m]，即 n! / m!
@@ -52,11 +48,11 @@ $$
 算法流程中，通过`switch`处理了如下的基本情况  
 1. $n-m=0$  
 返回$1$，$F(n,m)=1$；
-2. $n-m=1$  
+1. $n-m=1$  
 返回$n$，$F(n,n-1)=n$；  
-3. $n-m=2$  
+1. $n-m=2$  
 返回$n(n-1)$，$F(n,n-2)=n(n-1)$  
-4. $n-m=3$  
+1. $n-m=3$  
 返回$n(n-1)(n-2)$，$F(n,n-3)=n(n-1)(n-2)$  
 
 下面的递归分割，计算中点
@@ -90,14 +86,14 @@ void factorial(mpz_t result, unsigned long n)
 
 #### 多线程优化
 ---
-在多线程版本`factorial_thread.cpp`中，首先作了并行优化
+在多线程版本`factorial_thread.cpp`中，首先作了**并行优化**
 ```C++
 #pragma omp task shared(high) firstprivate(n, mid, depth) if (diff > 500000)
 {
     factorial_binary_splitting_enhanced(high, n, mid, progress, depth + 1);
 }
 ```
-这一优化将$H$和$L$的计算分配给$\operatorname{Thread 1}$和$\operatorname{Thread 2}$双线程进行.长度$\leq 1000$时，直接循环计算
+这一优化将$H$和$L$的计算分配给$\operatorname{Thread 1}$和$\operatorname{Thread 2}$双线程进行.长度$\leq 1000$时，**直接循环计算**
 ```C++
 if (diff <= 1000) {
     mpz_set_ui(result, 1);
@@ -111,9 +107,9 @@ if (diff <= 1000) {
 ```C++
 if (diff > 500000)
 ```
-进行动态阈值控制，避免创建过多进程造成的额外开销堆积.
+进行**动态阈值控制**，避免创建过多进程造成的额外开销堆积.
 
-#### 复杂度分析
+### 复杂度分析
 ---
 计算$P(1,n)$的复杂度为$T(n)$，则显然地
 $$
@@ -131,9 +127,9 @@ $$
 显著地小于常规乘法$O(n^2)$.该分割算法通过分治策略，利用大数乘法的高效实现，显著提高了大数阶乘的计算效率.多线程版本进一步利用现代多核处理器的并行能力，可以处理极大的阶乘计算.
 
 
-### $\text{PrimeSwing}$算法
+## $\text{PrimeSwing}$算法
 ---
-阶乘的$\text{PrimeSwing}$算法是目前工程中速度最快的算法之一.由$\text{Peter Luschny}$于$2008$年提出.核心思想在于阶乘$n!$的递归分解，按幂次降低复杂度.基于$\text{FFT}$（快速傅里叶变换）或$\text{NTT}$（数论变换）的大整数乘法，可以有效加速阶乘运算，在$\text{OpenMP}$并行等优化下，效率超过了传统的单线程/多线程二进制分治法.核心递归的复杂度为$O(n\log^2 n)$，而分治法约为$O(n^{1.59})$.  
+阶乘的$\text{PrimeSwing}$算法是目前工程中速度最快的算法之一.由$\text{Peter Luschny}$于$2008$年提出.核心思想在于阶乘$n!$的**递归分解**，按幂次降低复杂度.基于$\text{FFT}$（快速傅里叶变换）或$\text{NTT}$（数论变换）的大整数乘法，可以有效加速阶乘运算，在$\text{OpenMP}$并行等优化下，效率超过了传统的单线程/多线程二进制分治法.核心递归的复杂度为$O(n\log^2 n)$，而分治法约为$O(n^{1.59})$.  
 
 算法对应`.cpp`文件为`primeswing_fixed.cpp`，预生成小数的$\text{Swing}$表文件为`generate_swing_table.cpp`.   
 核心框架结构如下：    
@@ -143,7 +139,7 @@ $$
 3. **递归阶乘(`rec_factorial`)**：按照分治策略  ；
 4. **主算法类(`FactorialPrimeSwingOptimized`)**
   
-#### 数学原理——引理
+### 数学原理——引理
 ---
 首先给出三个引理.  
 **引理一（$\text{Legendre}$公式）**：  
@@ -159,6 +155,9 @@ $$
 v_2(n!)=n-\operatorname{Popcount}(n)
 $$
 其中$\operatorname{Popcount}(n)$为$n$在二进制下各位中$1$的个数.  
+
+<details>
+
 **证明**：
 由$\text{Legendre}$公式  
 $$
@@ -178,6 +177,8 @@ $$
 $$
 引理得证.  
 
+</details>
+
 **引理三(奇素数的指数递归关系)** ：
 $$
 v_p(n!)-2v_p(m!)=\sum_k{\left[
@@ -188,7 +189,11 @@ v_p(n!)-2v_p(m!)=\sum_k{\left[
 \right]}
 $$
 其中$m=\lfloor n/2\rfloor$，$[p]$为$\text{Lverson}$括号，$p=\text{True}$时为$1$，反之为$0$.  
-**证明**： 
+ 
+
+<details>
+
+**证明**：
 由$\text{Legendre}$公式得 
 $$
 v_p(n!)-2v_p(m!)=\sum_k{\left(
@@ -216,10 +221,13 @@ $$=\sum_k{\left[
 $$
 引理得证.  
 
-#### 数学原理
----
-首先给出算法的核心函数$\text{Swing}$数的定义.  
+</details>
 
+### 数学原理
+---
+首先给出算法的核心函数
+**$\text{Swing}$数**
+的定义.  
 **$\text{Swing}$数定义**：  
 对于正整数$n$，其$\text{Swing}$数定义为
 $$
@@ -238,7 +246,12 @@ $$
 $$
 \operatorname{odd}(a)=\frac{a}{2^{v_2(a)}}
 $$
-**证明**：尝试比较两边的质因数次数.考虑任意奇质数$p$，  
+
+<details>
+
+**证明** ：
+
+尝试比较两边的质因数次数.考虑任意奇质数$p$，  
 左侧$v_p(\operatorname{odd}(n!))=v_p(n!)$，右侧
 $$
 v_p(\operatorname{odd}(m!)^2\cdot S(n))=2v_p(\operatorname{odd}(m!))+\operatorname{e}(p,n)=2v_p(m!)+\operatorname{e}(p,n)
@@ -250,11 +263,18 @@ $$
 而若$p=2$，左边$e_2(\operatorname{odd}(n!))=0$，右边的$\operatorname{odd}(m!)$和$S(n)$都是奇数，所以$e_2(\operatorname{odd}(m!)^2\cdot S(n))=0$.  
 左右指数始终相同，因此定理得证.  
 
+</details>
+
 **定理推论（阶乘公式）**：  
 $$
 n!=\operatorname{odd}(m!)^2\cdot S(n) \cdot 2^{n-\operatorname{Popcount}(n)}
 $$
-**证明**：
+
+
+<details>
+
+ **证明** ：
+
 显然地，有
 $$
 n!=\operatorname{odd}(n!)\cdot 2^{e_2(n!)}
@@ -269,7 +289,9 @@ n!=\operatorname{odd}(m!)^2\cdot S(n) \cdot 2^{n-\operatorname{Popcount}(n)}
 $$
 推论得证.
 
-#### 算法流程
+</details>
+
+### 算法流程
 ---
 首先当$n$较小时，可以直接计算$n!$.若$n$较大，则按照$\text{PrimeSwing}$递归计算.流程如下  
 1. 递归地计算$A=\operatorname{odd}(m!)$
@@ -289,7 +311,7 @@ n/p^k
 
 需要注意的是，$p=2$不应参加计算.  
 
-#### 算法细节
+### 算法细节
 ---
 首先是质数表的生成，按照埃氏筛法进行.在`generate_swing_table.cpp`中进行
 ```C++
@@ -488,7 +510,7 @@ n!=S(n)\operatorname{odd}\left(\left\lfloor\frac{n}{2}\right\rfloor!\right)^2\cd
 $$
 并给出了最终的`factorial`入口，做了并行递归计算和最终幂次调整.  
 
-#### 复杂度分析
+### 复杂度分析
 ---
 埃氏筛：$O(n \log \log n)$  
 $\text{Swing}$数计算：$O(\pi(n)\log n)$  
