@@ -24,7 +24,8 @@ P(a,b)=\prod_{k=a}^b k=a\times (a+1)\times (a+2)\times\cdots\times b,(a\leq b)
 $$
 可以给出递归算法
 $$
-P(n,m)=\begin{cases}
+P(n,m)=
+\begin{cases}
 \begin{align*}
 n\space,\space\operatorname{if}\space n=m
 \end{align*}
@@ -401,8 +402,8 @@ if ((n / q) % 2 == 1)
                 exponent++;
 ```
 的判断则实现了
-$$\begin{align*}
-
+$$
+\begin{align*}
  &\text{If} \space \left\lfloor \frac{n}{p^k} \right\rfloor
 \space \operatorname{mod} \space 2\space =1 \\
 &\text{Then} \space \operatorname{e(p,n)}\rightarrow \operatorname{{e}(p,n)}+1
