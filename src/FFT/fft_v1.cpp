@@ -12,26 +12,23 @@
 using namespace std;
 using namespace chrono;
 
-const long long BASE = 1000000000; // 压位基数 10^9
-const int BASE_DIGITS = 9;         // 每个元素9位十进制数
+const long long BASE = 100; // 压位基数 10^9
+const int BASE_DIGITS = 2;         // 每个元素9位十进制数
 
 using Complex = complex<long double>;
 const double PI = acos(-1.0);
 
 // 反转数组计算（缓存优化）
-vector<int> getRevArray(int limit)
-{
-    int k = 0;
-    while ((1 << k) < limit)
-        k++;
+vector<int> getRevArray(int limit) {
     vector<int> rev(limit);
     rev[0] = 0;
-    for (int i = 1; i < limit; i++)
-    {
-        rev[i] = (rev[i >> 1] >> 1) | ((i & 1) << (k - 1));
+    for (int i = 1; i < limit; i++) {
+        rev[i] = (rev[i >> 1] >> 1) | ((i & 1) ? (limit >> 1) : 0);
     }
     return rev;
 }
+
+
 
 void fft(vector<Complex> &a, int limit, int type)
 {
@@ -46,6 +43,7 @@ void fft(vector<Complex> &a, int limit, int type)
 
     for (int mid = 1; mid < limit; mid <<= 1)
     {
+        // 修复：旋转因子角度计算
         Complex wn(cos(PI / mid), type * sin(PI / mid));
 
         for (int left = 0; left < limit; left += (mid << 1))
@@ -72,6 +70,8 @@ void fft(vector<Complex> &a, int limit, int type)
         }
     }
 }
+
+
 
 class HugeInteger
 {
@@ -431,14 +431,14 @@ int main(int argc, char* argv[]) {
         cout << "结果内存: " << estimated_memory / 1024 << " KB" << endl;
 
         // 将完整结果保存到文件
-        ofstream resultFile("result.txt");
+        ofstream resultFile("./test/result/fft_v1.txt");
         if (resultFile.is_open()) {
             resultFile << n << "! = " << endl;
             resultFile << resultStr << endl;
             resultFile.close();
-            cout << "\n完整结果已保存到文件: result.txt" << endl;
+            cout << "\n完整结果已保存到文件" << endl;
         } else {
-            cerr << "无法打开文件 result.txt 进行写入" << endl;
+            cerr << "无法打开文件进行写入" << endl;
         }
         
     } catch (const exception& e) {
