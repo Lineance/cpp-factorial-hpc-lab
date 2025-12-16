@@ -11,11 +11,16 @@ TARGETS = cgbn_full \
           fft_basic \
           fft_v1
 
-all: $(TARGETS)
+MAKE_TARGETS = gmp_split_recursive \
+          gmp_mpz_fac_ui \
+          gmp_split_recursive_thread \
+          fft_basic \
+          fft_v1
+
+all: $(MAKE_TARGETS)
 
 $(BUILD):
 	mkdir -p $@
-
 
 define SINGLE_TARGET_RULE
 $(1):
@@ -86,5 +91,3 @@ deps:
 # 下载CGBN库
 cgbn:
 	git clone https://github.com/NVlabs/CGBN.git lib/cgbn
-
-.PHONY: all clean deps cgbn $(TARGETS)

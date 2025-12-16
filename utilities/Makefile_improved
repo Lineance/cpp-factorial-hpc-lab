@@ -41,7 +41,13 @@ CUDA_OPTIMIZATIONS = -O3 --use_fast_math -ftz=true -prec-div=false -prec-sqrt=fa
 # 链接时优化
 LDFLAGS_OPTIMIZATIONS = -flto=auto -fuse-ld=gold -Wl,-O3 -Wl,--as-needed
 
-all: $(TARGETS)
+MAKE_TARGETS = gmp_split_recursive \
+          gmp_mpz_fac_ui \
+          gmp_split_recursive_thread \
+          fft_basic \
+          fft_v1
+
+all: $(MAKE_TARGETS)
 
 $(BUILD):
 	mkdir -p $@
