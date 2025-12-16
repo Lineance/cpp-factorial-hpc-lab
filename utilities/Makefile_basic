@@ -16,6 +16,15 @@ all: $(TARGETS)
 $(BUILD):
 	mkdir -p $@
 
+
+define SINGLE_TARGET_RULE
+$(1):
+	rm -f $(BUILD)/$(1)
+	$(MAKE) $(BUILD)/$(1)
+endef
+
+$(foreach target,$(TARGETS),$(eval $(call SINGLE_TARGET_RULE,$(target))))
+
 # CGBN (nvcc)
 cgbn_full: $(BUILD)/cgbn_full
 $(BUILD)/cgbn_full: $(SRC)/CGBN/cgbn_full.cu | $(BUILD)

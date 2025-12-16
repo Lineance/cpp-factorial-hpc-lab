@@ -86,6 +86,14 @@ $(BUILD)/fft_basic: $(SRC)/FFT/fft_basic.cpp | $(BUILD)
 	g++ -std=c++17 $(CXX_OPTIMIZATIONS) $(FAST_MATH) \
 		$< $(LDFLAGS_OPTIMIZATIONS) -o $@
 
+define SINGLE_TARGET_RULE
+$(1):
+	rm -f $(BUILD)/$(1)
+	$(MAKE) $(BUILD)/$(1)
+endef
+
+$(foreach target,$(TARGETS),$(eval $(call SINGLE_TARGET_RULE,$(target))))
+
 # 为每个目标添加独立的构建规则
 cgbn_full: $(BUILD)/cgbn_full
 cgbn_simple: $(BUILD)/cgbn_simple
@@ -114,4 +122,4 @@ deps:
 cgbn:
 	git clone https://github.com/NVlabs/CGBN.git lib/cgbn
 
-.PHONY: all clean deps cgbn parallel benchmark $(TARGETS)
+.PHONY: all clean deps cgbn parallel $(TARGETS)
