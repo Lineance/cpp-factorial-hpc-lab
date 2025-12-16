@@ -6,6 +6,8 @@
 *.ko
 *.elf
 
+dev/
+
 .vscode/
 *.code-workspace
 
