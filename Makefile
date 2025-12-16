@@ -102,26 +102,8 @@ $(BUILD)/fft_basic: $(SRC)/FFT/fft_basic.cpp | $(BUILD)
 $(BUILD)/validate: ./utilities/validate.cpp | $(BUILD)
 	g++ -O3 -o $(BUILD)/validate ./utilities/validate.cpp
 
-define SINGLE_TARGET_RULE
-$(1):
-	rm -f $(BUILD)/$(1)
-	$(MAKE) $(BUILD)/$(1)
-endef
-
-$(foreach target,$(TARGETS),$(eval $(call SINGLE_TARGET_RULE,$(target))))
-
-# 为每个目标添加独立的构建规则
-cgbn_full: $(BUILD)/cgbn_full
-cgbn_simple: $(BUILD)/cgbn_simple
-cgbn_improved: $(BUILD)/cgbn_improved
-gmp_split_recursive: $(BUILD)/gmp_split_recursive
-gmp_mpz_fac_ui: $(BUILD)/gmp_mpz_fac_ui
-gmp_prime_swing: $(BUILD)/gmp_prime_swing
-generate_swing_table: $(BUILD)/generate_swing_table
-gmp_split_recursive_thread: $(BUILD)/gmp_split_recursive_thread
-fft_basic: $(BUILD)/fft_basic
-fft_v1: $(BUILD)/fft_v1
-validate: $(BUILD)/validate
+# 简化的顶层目标（直接依赖build目录下的文件）
+$(TARGETS): %: $(BUILD)/%
 
 # 并行编译加速
 parallel:
@@ -138,6 +120,6 @@ deps:
 
 # 下载CGBN库
 cgbn:
-	git clone https://github.com/NVlabs/CGBN.git lib/cgbn
+	git clone https://github.com/NVlabs/CGBN.git  lib/cgbn
 
-.PHONY: all clean deps cgbn parallel $(TARGETS)
+.PHONY: all parallel deps cgbn $(TARGETS)

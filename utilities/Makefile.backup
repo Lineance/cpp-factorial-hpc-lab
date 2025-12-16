@@ -7,6 +7,7 @@ JOBS := $(shell echo $$(($(NPROC) + 1)))
 
 TARGETS = cgbn_full \
           cgbn_simple \
+		  cgbn_improved \
           gmp_split_recursive \
           gmp_mpz_fac_ui \
           gmp_prime_swing \
@@ -65,6 +66,12 @@ $(BUILD)/cgbn_simple: $(SRC)/CGBN/cgbn_simple.cu | $(BUILD)
 		-L/usr/lib/x86_64-linux-gnu -lgmp $< -o $@ \
 		-Xcompiler="$(CUDA_XCOMPILER_OPTIMIZATIONS)"
 
+$(BUILD)/cgbn_improved: $(SRC)/CGBN/cgbn_improved.cu | $(BUILD)
+	nvcc $(CUDA_ARCH) $(CUDA_OPTIMIZATIONS) -lineinfo \
+		-I./lib/cgbn/include -I/usr/include/x86_64-linux-gnu \
+		-L/usr/lib/x86_64-linux-gnu -lgmp $< -o $@ \
+		-Xcompiler="$(CUDA_XCOMPILER_OPTIMIZATIONS)"
+
 # GMP基础程序 - 极致CPU性能优化
 $(BUILD)/gmp_split_recursive: $(SRC)/GMP/gmp_split_recursive.cpp | $(BUILD)
 	g++ -std=c++17 $(CXX_OPTIMIZATIONS) $(FAST_MATH) $< -lgmp $(LDFLAGS_OPTIMIZATIONS) -o $@
@@ -92,6 +99,9 @@ $(BUILD)/fft_basic: $(SRC)/FFT/fft_basic.cpp | $(BUILD)
 	g++ -std=c++17 $(CXX_OPTIMIZATIONS) $(FAST_MATH) \
 		$< $(LDFLAGS_OPTIMIZATIONS) -o $@
 
+$(BUILD)/validate: ./utilities/validate.cpp | $(BUILD)
+	g++ -O3 -o $(BUILD)/validate ./utilities/validate.cpp
+
 define SINGLE_TARGET_RULE
 $(1):
 	rm -f $(BUILD)/$(1)
@@ -103,6 +113,7 @@ $(foreach target,$(TARGETS),$(eval $(call SINGLE_TARGET_RULE,$(target))))
 # 为每个目标添加独立的构建规则
 cgbn_full: $(BUILD)/cgbn_full
 cgbn_simple: $(BUILD)/cgbn_simple
+cgbn_improved: $(BUILD)/cgbn_improved
 gmp_split_recursive: $(BUILD)/gmp_split_recursive
 gmp_mpz_fac_ui: $(BUILD)/gmp_mpz_fac_ui
 gmp_prime_swing: $(BUILD)/gmp_prime_swing
@@ -110,6 +121,7 @@ generate_swing_table: $(BUILD)/generate_swing_table
 gmp_split_recursive_thread: $(BUILD)/gmp_split_recursive_thread
 fft_basic: $(BUILD)/fft_basic
 fft_v1: $(BUILD)/fft_v1
+validate: $(BUILD)/validate
 
 # 并行编译加速
 parallel:
