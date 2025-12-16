@@ -111,15 +111,12 @@ public:
 };
 
 // 预定义不同精度的参数，支持到10^6级别
-typedef factorial_params_t<8, 1024> params_100;       // 适用于 n ≤ 100
-typedef factorial_params_t<8, 2048> params_500;       // 适用于 n ≤ 500
-typedef factorial_params_t<8, 4096> params_1000;      // 适用于 n ≤ 1000
-typedef factorial_params_t<8, 8192> params_5000;      // 适用于 n ≤ 5000
-typedef factorial_params_t<8, 16384> params_10000;    // 适用于 n ≤ 10000
-typedef factorial_params_t<8, 32768> params_50000;    // 适用于 n ≤ 50000
-typedef factorial_params_t<8, 65536> params_100000;   // 适用于 n ≤ 100000
-typedef factorial_params_t<8, 131072> params_500000;  // 适用于 n ≤ 500000
-typedef factorial_params_t<8, 262144> params_1000000; // 适用于 n ≤ 1,000,000
+typedef factorial_params_t<8, 1024> params_100;    // 适用于 n ≤ 100
+typedef factorial_params_t<8, 2048> params_500;    // 适用于 n ≤ 500
+typedef factorial_params_t<8, 4096> params_1000;   // 适用于 n ≤ 1000
+typedef factorial_params_t<8, 8192> params_5000;   // 适用于 n ≤ 5000
+typedef factorial_params_t<8, 16384> params_10000; // 适用于 n ≤ 10000
+typedef factorial_params_t<8, 32768> params_50000; // 适用于 n ≤ 50000
 
 // 根据n选择适当的参数
 template <unsigned int n>
@@ -135,13 +132,7 @@ struct params_selector
                     (n <= 5000), params_5000,
                     typename std::conditional<
                         (n <= 10000), params_10000,
-                        typename std::conditional<
-                            (n <= 50000), params_50000,
-                            typename std::conditional<
-                                (n <= 100000), params_100000,
-                                typename std::conditional<
-                                    (n <= 500000), params_500000,
-                                    params_1000000>::type>::type>::type>::type>::type>::type>::type>::type type;
+                        params_50000>::type>::type>::type>::type>::type type;
 };
 
 // ============ 实例结构 ============
@@ -338,7 +329,7 @@ void factorize_factorial_multithread(unsigned int n,
 
         futures.push_back(std::async(std::launch::async, [&, start, end]()
                                      {
-            for (size_t i = start; i < end; ++i) {
+            for (size_t i = start; i < end; i++) {
                 unsigned int exp = factorial_exponent(n, primes[i]);
                 {
                     std::lock_guard<std::mutex> lock(exponent_mutex);
@@ -379,22 +370,22 @@ void output_factorial_to_file(const mpz_t result, const std::string &filename,
     auto now = std::chrono::system_clock::now();
     std::time_t time = std::chrono::system_clock::to_time_t(now);
 
-    outfile << "大数阶乘计算结果" << std::endl;
-    outfile << "==================" << std::endl;
-    outfile << "计算时间: " << std::ctime(&time);
-    outfile << "n = " << n << std::endl;
-    outfile << "十进制位数: " << mpz_sizeinbase(result, 10) << std::endl;
-    outfile << "二进制位数: " << mpz_sizeinbase(result, 2) << std::endl;
-    outfile << "GPU计算耗时: " << std::fixed << std::setprecision(3) << gpu_time << " 秒" << std::endl;
-    outfile << "GMP计算耗时: " << gmp_time << " 秒" << std::endl;
+    // outfile << "大数阶乘计算结果" << std::endl;
+    // outfile << "==================" << std::endl;
+    // outfile << "计算时间: " << std::ctime(&time);
+    // outfile << "n = " << n << std::endl;
+    // outfile << "十进制位数: " << mpz_sizeinbase(result, 10) << std::endl;
+    // outfile << "二进制位数: " << mpz_sizeinbase(result, 2) << std::endl;
+    // outfile << "GPU计算耗时: " << std::fixed << std::setprecision(3) << gpu_time << " 秒" << std::endl;
+    // outfile << "GMP计算耗时: " << gmp_time << " 秒" << std::endl;
 
-    if (gpu_time > 0 && gmp_time > 0)
-    {
-        outfile << "加速比: " << (gmp_time / gpu_time) << "x" << std::endl;
-    }
+    // if (gpu_time > 0 && gmp_time > 0)
+    // {
+    //     outfile << "加速比: " << (gmp_time / gpu_time) << "x" << std::endl;
+    // }
 
-    outfile << "\n阶乘结果:" << std::endl;
-    outfile << "==========" << std::endl;
+    // outfile << "\n阶乘结果:" << std::endl;
+    // outfile << "==========" << std::endl;
 
     // 对于大数，分段输出避免内存问题[1](@ref)
     char *str = mpz_get_str(NULL, 10, result);
@@ -415,7 +406,7 @@ void output_factorial_to_file(const mpz_t result, const std::string &filename,
         }
     }
 
-    outfile << std::endl;
+    // outfile << std::endl;
     outfile.close();
     free(str);
 
@@ -574,7 +565,7 @@ void print_usage(const char *program_name)
     std::cout << "用法: " << program_name << " [n] [输出文件]" << std::endl;
     std::cout << "计算 n! 使用GPU加速" << std::endl;
     std::cout << "参数:" << std::endl;
-    std::cout << "  n         要计算阶乘的正整数 (1 - 1,000,000)" << std::endl;
+    std::cout << "  n         要计算阶乘的正整数 (1 - 50,000)" << std::endl;
     std::cout << "  输出文件  结果输出文件名 (默认: factorial_n.txt)" << std::endl;
     std::cout << "示例:" << std::endl;
     std::cout << "  " << program_name << " 100     # 计算100!" << std::endl;
@@ -597,9 +588,9 @@ int main(int argc, char *argv[])
                 std::cerr << "错误: n 必须是非负整数" << std::endl;
                 return 1;
             }
-            if (n > 1000000)
+            if (n > 50000)
             {
-                std::cerr << "错误: n 最大支持 1,000,000" << std::endl;
+                std::cerr << "错误: n 最大支持 50,000" << std::endl;
                 return 1;
             }
         }
@@ -611,14 +602,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (argc > 2)
-    {
-        output_filename = argv[2];
-    }
-    else
-    {
-        output_filename = "factorial_" + std::to_string(n) + ".txt";
-    }
+    output_filename = "./test/result/cgbn_full.txt";
 
     if (argc > 3)
     {
@@ -689,21 +673,9 @@ int main(int argc, char *argv[])
         {
             calculate_factorial_with_comparison<params_50000>(n, result);
         }
-        else if (n <= 100000)
-        {
-            calculate_factorial_with_comparison<params_100000>(n, result);
-        }
-        else if (n <= 500000)
-        {
-            calculate_factorial_with_comparison<params_500000>(n, result);
-        }
-        else if (n <= 1000000)
-        {
-            calculate_factorial_with_comparison<params_1000000>(n, result);
-        }
         else
         {
-            std::cerr << "错误: n = " << n << " 太大，当前最大支持 n = 1,000,000" << std::endl;
+            std::cerr << "错误: n = " << n << " 太大，当前最大支持 n = 50,000" << std::endl;
             mpz_clear(result);
             return 1;
         }

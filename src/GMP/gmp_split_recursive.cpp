@@ -211,23 +211,18 @@ int main(int argc, char *argv[])
     }
 
     // 保存到文件（可选）
-    std::cout << "\n是否保存结果到文件？(y/N): ";
-    char save_confirm;
-    std::cin >> save_confirm;
-    if (save_confirm == 'y' || save_confirm == 'Y')
+
+    std::string filename = "./test/result/gmp_split_recursive.txt";
+    FILE *file = fopen(filename.c_str(), "w");
+    if (file)
     {
-        std::string filename = "./test/result/gmp_split_recursive.txt";
-        FILE *file = fopen(filename.c_str(), "w");
-        if (file)
-        {
-            mpz_out_str(file, 10, result);
-            fclose(file);
-            std::cout << "结果已保存到: " << filename << std::endl;
-        }
-        else
-        {
-            std::cerr << "错误: 无法创建文件！" << std::endl;
-        }
+        mpz_out_str(file, 10, result);
+        fclose(file);
+        std::cout << "结果已保存到: " << filename << std::endl;
+    }
+    else
+    {
+        std::cerr << "错误: 无法创建文件！" << std::endl;
     }
 
     // 清理

@@ -63,9 +63,9 @@ int main(int argc, char *argv[])
 
     /* 写文件：结果 + 耗时 + 内存 */
     std::ofstream fout("./test/result/gmp_mpz_fac_ui.txt");
-    fout << mpz_get_str(nullptr, 10, fact) << '\n';
-    fout << "# 耗时(us): " << us << '\n';
-    fout << "# 峰值内存(KB): " << mem_kb << '\n';
+    fout << mpz_get_str(nullptr, 10, fact);
+    // fout << "# 耗时(us): " << us << '\n';
+    // fout << "# 峰值内存(KB): " << mem_kb << '\n';
     fout.close();
 
     mpz_clear(fact);
