@@ -1,3 +1,6 @@
+/**
+ * @author     LengA
+ */
 #ifndef SWING_TABLE_HPP
 #define SWING_TABLE_HPP
 
