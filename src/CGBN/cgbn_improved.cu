@@ -401,7 +401,7 @@ void output_factorial_to_file(const mpz_t result, const std::string &filename,
     // ✅ 修复5: 使用std::filesystem
     std::filesystem::create_directories("./test/result");
 
-    std::ofstream outfile(filename);
+    std::ofstream outfile("./test/result/cgbn_improved.txt");
     if (!outfile)
     {
         std::cerr << "无法打开文件: " << filename << std::endl;
