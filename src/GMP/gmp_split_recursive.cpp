@@ -216,7 +216,7 @@ int main(int argc, char *argv[])
     std::cin >> save_confirm;
     if (save_confirm == 'y' || save_confirm == 'Y')
     {
-        std::string filename = "factorial_" + std::to_string(n) + ".txt";
+        std::string filename = "./test/result/gmp_split_recursive.txt";
         FILE *file = fopen(filename.c_str(), "w");
         if (file)
         {

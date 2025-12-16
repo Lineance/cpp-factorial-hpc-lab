@@ -278,7 +278,7 @@ int main(int argc, char *argv[])
     // =======================================================================
     std::cout << "\n[自动保存] 正在保存结果..." << std::endl;
 
-    std::string filename = "factorial_" + std::to_string(n) + ".txt";
+    std::string filename = "./test/result/gmp_split_recursive_thread.txt";
     FILE *file = fopen(filename.c_str(), "wb");
     if (file)
     {
