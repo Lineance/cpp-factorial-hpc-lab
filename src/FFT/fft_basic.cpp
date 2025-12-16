@@ -1,8 +1,6 @@
 ﻿// fft实现阶乘（最基础）.cpp : 此文件包含 "main" 函数。程序执行将在此处开始并结束。
 //
 
-
-
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -10,6 +8,8 @@
 #include <algorithm>
 #include <complex>
 #include <chrono>
+#include <iomanip>
+#include <sstream>
 using namespace std;
 using namespace chrono;
 
@@ -166,24 +166,55 @@ HugeInteger factorial(int n) {
     return result;
 }
 
-int main() {
-    int test_n;
-    cout << "请输入要计算阶乘的非负整数: ";
-    cin >> test_n;
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        cerr << "用法: " << argv[0] << " <n>" << endl;
+        cerr << "示例: " << argv[0] << " 1000" << endl;
+        return 1;
+    }
+    
+    int n;
+    try {
+        n = stoi(argv[1]);
+    } catch (const exception& e) {
+        cerr << "错误: 参数必须是整数" << endl;
+        return 1;
+    }
+    
+    if (n < 0) {
+        cerr << "错误: 阶乘仅支持非负整数" << endl;
+        return 1;
+    }
+
 
     try {
+
         auto start = high_resolution_clock::now();
-        HugeInteger fact = factorial(test_n);
+
+        HugeInteger fact = factorial(n);
+
         auto end = high_resolution_clock::now();
+
+
 
         auto duration_ms = duration_cast<milliseconds>(end - start).count();
 
-        cout << test_n << "! = " << fact << endl;
+
+
+        cout << n << "! = " << fact << endl;
+
         cout << "计算耗时: " << duration_ms << " 毫秒" << endl;
-    }
-    catch (const invalid_argument& e) {
-        cout << "错误: " << e.what() << endl;
+
     }
 
+    catch (const invalid_argument& e) {
+
+        cout << "错误: " << e.what() << endl;
+
+    }
+
+
+
     return 0;
+
 }
