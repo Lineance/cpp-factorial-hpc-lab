@@ -19,8 +19,7 @@
 ### makefile
 + makefile已经添加，大家如果想要编译代码可以直接make+文件名称, 会在build文件夹内生成可执行文件。
 + 增添新代码的时候建议同时将编译指令放在makefile里面，可以参考一下里面的格式，or ask ai
-+ utilities内有基础版本和特别优化版本，在最后进行性能测试的时候推荐使用，会加快计算时间
-+ make all 会编译可以直接测试的版本
++ make all 会编译可以直接测试的版本，可以在MAKE_TARGETS中查看。
 ---
 ### utilities
 + `./utilities/change.sh improved` : 可以更换makefile版本，推荐直接使用默认的improved版本
