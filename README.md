@@ -1,6 +1,4 @@
-# 高性能计算挑战——极限阶乘
-
-## 项目概述
+高性能计算挑战——极限阶乘
 
 本项目为C++小组课程作业，旨在实现多种高性能阶乘计算算法，并利用GPU加速技术进行性能优化。项目集成了自定义FFT实现、GNU多精度运算库(GMP)以及基于CUDA的CGBN库，提供了完整的性能测试与结果验证框架。
 
@@ -151,7 +149,6 @@ chmod +x ./utilities/test.sh
 4. 生成测试报告`test/report.txt`
 5. 自动调用`validate`工具进行结果一致性验证
 
-
 ---
 
 ## 验证机制
@@ -178,8 +175,8 @@ chmod +x ./utilities/test.sh
 │   ├── GMP/                  # GMP-based algorithms
 │   └── CGBN/                 # CUDA accelerated implementations
 ├── utilities/
-│   └── test.sh              # Automated test script
-│   └── validate.cpp          # Validation utility
+│   └── test.sh              # 自动化测试脚本
+│   └── validate.cpp          # 验证工具
 ├── Makefile                 # Build configuration
 ├── README.md                # This file
 └── LICENSE                  # Project license
@@ -221,5 +218,3 @@ chmod +x ./utilities/test.sh
 
 **文档维护**：C++课程小组  
 **最后更新**：2025年12月16日
-
-THE END
