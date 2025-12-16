@@ -234,7 +234,71 @@ public:
         HugeInteger rightResult = factorialDivideConquer(mid + 1, right);
         return leftResult * rightResult;
     }
+    // 获取当前对象的大小估算（字节数）（新增方法）
+    size_t estimateMemoryUsage() const {
+        return digits.size() * sizeof(long long) + sizeof(*this);
+    }
+
+ 
 };
+// 新增的分块计算阶乘函数（使用流式合并）
+HugeInteger factorialWithBlocks(int n, int block_size = 500000) {
+    if (n <= 1) {
+        return HugeInteger(1);
+    }
+    
+    // 计算块数（向上取整）
+    int num_blocks = (n + block_size - 1) / block_size;
+    
+    cout << "开始分块计算 " << n << "! (" << num_blocks << " 个块，每块 " 
+         << block_size << " 个数，使用流式合并)" << endl;
+    
+    auto start_total = high_resolution_clock::now();
+    
+    // 使用流式合并：边计算边合并，减少内存占用
+    HugeInteger result(1);
+    
+    // 计算并合并每个块
+    for (int i = 0; i < num_blocks; ++i) {
+        int start = i * block_size + 1;
+        int end = min((i + 1) * block_size, n);
+        
+        auto block_start = high_resolution_clock::now();
+        
+        // 计算当前块的乘积
+        HugeInteger block = HugeInteger::factorialDivideConquer(start, end);
+        
+        auto block_end = high_resolution_clock::now();
+        auto block_duration = duration_cast<milliseconds>(block_end - block_start).count();
+        
+        // 立即合并到累积结果中（流式合并）
+        auto merge_start = high_resolution_clock::now();
+        result = result * block;  // 使用已有的乘法操作符
+        auto merge_end = high_resolution_clock::now();
+        
+        auto merge_duration = duration_cast<milliseconds>(merge_end - merge_start).count();
+        
+        // 显示进度和耗时
+        double progress = (i + 1) * 100.0 / num_blocks;
+        cout << fixed << setprecision(1)
+             << "块 " << (i + 1) << "/" << num_blocks 
+             << " (" << progress << "%): " 
+             << start << "-" << end 
+             << " [计算:" << block_duration << "ms, 合并:" << merge_duration << "ms]" << endl;
+        
+        // 可以在这里检查内存使用情况（可选）
+        // size_t mem_usage = result.estimateMemoryUsage();
+        // cout << "当前内存使用: " << mem_usage / 1024 << "KB" << endl;
+    }
+    
+    auto end_total = high_resolution_clock::now();
+    auto total_time = duration_cast<milliseconds>(end_total - start_total).count();
+    
+    cout << "\n分块计算完成，总耗时: " << total_time << " ms ("
+         << fixed << setprecision(3) << total_time / 1000.0 << " 秒)" << endl;
+    
+    return result;
+}
 
 ostream &operator<<(ostream &os, const HugeInteger &a)
 {
@@ -255,28 +319,15 @@ ostream &operator<<(ostream &os, const HugeInteger &a)
     return os;
 }
 
-// 计算n的阶乘，支持分治优化
-HugeInteger factorial(int n)
-{
-    if (n < 0)
-    {
-        throw invalid_argument("阶乘仅支持非负整数");
-    }
 
-    if (n <= 1)
-    {
-        return HugeInteger(1);
-    }
-
-     return HugeInteger::factorialDivideConquer(1, n);
-    
-    
-}
-
+// 修改3: 修改main函数以支持分块计算选项（约390行）
 int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        cerr << "用法: " << argv[0] << " <n>" << endl;
+    // 修改命令行参数解析，支持可选的分块参数
+    if (argc != 2 && argc != 3) {
+        cerr << "用法: " << argv[0] << " <n> [块大小]" << endl;
         cerr << "示例: " << argv[0] << " 1000" << endl;
+        cerr << "示例: " << argv[0] << " 10000000 5000000 (使用分块，每块5百万个数)" << endl;
+        cerr << "注意: 如果指定块大小，将使用分块计算和流式合并" << endl;
         return 1;
     }
     
@@ -295,41 +346,76 @@ int main(int argc, char* argv[]) {
 
     try {
         auto start = high_resolution_clock::now();
-        HugeInteger fact = factorial(n);
-        auto end = high_resolution_clock::now();
+        HugeInteger fact;
+        
+        // 根据参数选择计算方式
+        if (argc == 2) {
+  
 
+            fact = factorialWithBlocks(n);
+        } else {
+            int block_size;
+            try {
+                block_size = stoi(argv[2]);
+                if (block_size <= 0) {
+                    cerr << "错误: 块大小必须是正整数" << endl;
+                    return 1;
+                }
+                
+                // 自动调整块大小：如果块大小大于n，则使用n
+                if (block_size > n) {
+                    block_size = n;
+                    cout << "注意: 块大小调整为 " << block_size << "（等于n）" << endl;
+                }
+                
+                fact = factorialWithBlocks(n, block_size);
+            } catch (const exception& e) {
+                cerr << "错误: 块大小必须是整数" << endl;
+                return 1;
+            }
+        }
+        
+        auto end = high_resolution_clock::now();
+        
         auto duration_ms = duration_cast<milliseconds>(end - start).count();
         auto duration_s = duration_ms / 1000.0;
-
-        cout << n << "! = " << endl;
+        
+        // 输出结果（保持原有格式）
+        cout << "\n" << n << "! = " << endl;
         stringstream ss;
         ss << fact;
         string resultStr = ss.str();
-
+        
         if (resultStr.length() <= 100) {
             cout << resultStr << endl;
         } else {
+            // 只显示前50位和后50位
             cout << resultStr.substr(0, 50) << "..." 
                  << resultStr.substr(resultStr.length() - 50) << endl;
         }
-
+        
         cout << "\n计算耗时: " << duration_ms << " 毫秒 (" 
              << fixed << setprecision(3) << duration_s << " 秒)" << endl;
-
+        
         size_t numChunks = fact.getNumChunks();
         size_t decimalDigits = fact.getDecimalDigits();
-
+        
         cout << "压位单元: " << numChunks << " 个 (每个" << BASE_DIGITS << "位)" << endl;
         cout << "十进制位数: " << decimalDigits << " 位" << endl;
-
+        
         if (numChunks > 0) {
             double avgUsage = decimalDigits * 100.0 / (numChunks * BASE_DIGITS);
             cout << "存储效率: " << fixed << setprecision(1) << avgUsage << "%" << endl;
         }
+        
+        // 估算最终结果的内存使用
+        size_t estimated_memory = fact.estimateMemoryUsage();
+        cout << "结果内存: " << estimated_memory / 1024 << " KB" << endl;
+        
     } catch (const exception& e) {
         cerr << "错误: " << e.what() << endl;
         return 1;
     }
-
+    
     return 0;
 }
