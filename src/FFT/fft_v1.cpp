@@ -1,5 +1,5 @@
 ﻿// （添加并行）
-
+#include <fstream>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -15,7 +15,7 @@ using namespace chrono;
 const long long BASE = 1000000000; // 压位基数 10^9
 const int BASE_DIGITS = 9;         // 每个元素9位十进制数
 
-using Complex = complex<double>;
+using Complex = complex<long double>;
 const double PI = acos(-1.0);
 
 // 反转数组计算（缓存优化）
@@ -198,8 +198,8 @@ public:
     // 计算乘积：P[i] = P[i] * P[i]
     for (int i = 0; i < limit; i++)
     {
-        double a = P[i].real();
-        double b = P[i].imag();
+        long double a = P[i].real();
+        long double b = P[i].imag();
         // (a+bi)^2 = (a^2-b^2) + 2abi
         P[i] = Complex(a * a - b * b, 2.0 * a * b);
     }
@@ -214,7 +214,7 @@ public:
     for (int i = 0; i < limit; i++)
     {
         //我们需要的卷积结果，对应虚部的一半
-        result.digits[i] = (long long)(P[i].imag() / 2.0 + 0.5);
+        result.digits[i] = (long long)(round(P[i].imag() / 2.0) );
     }
 
     // 批量处理进位
@@ -429,6 +429,17 @@ int main(int argc, char* argv[]) {
         // 估算最终结果的内存使用
         size_t estimated_memory = fact.estimateMemoryUsage();
         cout << "结果内存: " << estimated_memory / 1024 << " KB" << endl;
+
+        // 将完整结果保存到文件
+        ofstream resultFile("result.txt");
+        if (resultFile.is_open()) {
+            resultFile << n << "! = " << endl;
+            resultFile << resultStr << endl;
+            resultFile.close();
+            cout << "\n完整结果已保存到文件: result.txt" << endl;
+        } else {
+            cerr << "无法打开文件 result.txt 进行写入" << endl;
+        }
         
     } catch (const exception& e) {
         cerr << "错误: " << e.what() << endl;
