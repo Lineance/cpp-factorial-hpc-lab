@@ -18,7 +18,7 @@ const int BASE_DIGITS = 9;         // 每个元素9位十进制数
 using Complex = complex<double>;
 const double PI = acos(-1.0);
 
-// 反转数组计算（可缓存优化）
+// 反转数组计算（缓存优化）
 vector<int> getRevArray(int limit)
 {
     int k = 0;
@@ -166,57 +166,63 @@ public:
     }
 
     HugeInteger operator*(const HugeInteger &next) const
+{
+    if ((digits.size() == 1 && digits[0] == 0) ||
+        (next.digits.size() == 1 && next.digits[0] == 0))
     {
-        if ((digits.size() == 1 && digits[0] == 0) ||
-            (next.digits.size() == 1 && next.digits[0] == 0))
-        {
-            return HugeInteger(0);
-        }
-
-        int limit = 1;
-        while (limit < (int)(digits.size() + next.digits.size()))
-        {
-            limit *= 2;
-        }
-
-        vector<Complex> A(limit, Complex(0, 0));
-        vector<Complex> B(limit, Complex(0, 0));
-
-        for (size_t i = 0; i < digits.size(); i++)
-        {
-            A[i] = Complex(digits[i], 0);
-        }
-        for (size_t i = 0; i < next.digits.size(); i++)
-        {
-            B[i] = Complex(next.digits[i], 0);
-        }
-
-        fft(A, limit, 1);
-        fft(B, limit, 1);
-
-        for (int i = 0; i < limit; i++)
-        {
-            A[i] = A[i] * B[i];
-        }
-
-        fft(A, limit, -1);
-
-        HugeInteger result;
-        result.digits.resize(limit + 1);
-
-        // 收集FFT结果
-        for (int i = 0; i < limit; i++)
-        {
-            result.digits[i] = (long long)(A[i].real() + 0.5);
-        }
-
-        // 批量处理进位（比逐位处理更快）
-        result.normalize();
-
-        return result;
+        return HugeInteger(0);
     }
 
-    // 分治法计算阶乘（可选优化）
+    int limit = 1;
+    while (limit < (int)(digits.size() + next.digits.size()))
+    {
+        limit *= 2;
+    }
+
+    // 三次变两次：将两个实数序列编码到一个复数序列中
+    // 实部存储第一个数，虚部存储第二个数
+    vector<Complex> P(limit, Complex(0, 0));
+    
+    for (size_t i = 0; i < digits.size(); i++)
+    {
+        P[i].real(digits[i]);
+    }
+    for (size_t i = 0; i < next.digits.size(); i++)
+    {
+        P[i].imag(next.digits[i]);
+    }
+
+    // 一次正向FFT
+    fft(P, limit, 1);
+
+    // 计算乘积：P[i] = P[i] * P[i]
+    for (int i = 0; i < limit; i++)
+    {
+        double a = P[i].real();
+        double b = P[i].imag();
+        // (a+bi)^2 = (a^2-b^2) + 2abi
+        P[i] = Complex(a * a - b * b, 2.0 * a * b);
+    }
+
+    // 执行逆向FFT
+    fft(P, limit, -1);
+
+    HugeInteger result;
+    result.digits.resize(limit + 1);
+
+    // 收集结果：取虚部的一半
+    for (int i = 0; i < limit; i++)
+    {
+        //我们需要的卷积结果，对应虚部的一半
+        result.digits[i] = (long long)(P[i].imag() / 2.0 + 0.5);
+    }
+
+    // 批量处理进位
+    result.normalize();
+
+    return result;
+}
+    // 分治法计算阶乘
     static HugeInteger factorialDivideConquer(int left, int right)
     {
         if (left == right)
