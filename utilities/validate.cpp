@@ -4,7 +4,8 @@
 #include <filesystem>
 #include <vector>
 #include <algorithm>
-#include <numeric>
+#include <sstream> // 用于更快的读取
+#include <iomanip> // 用于格式化输出
 
 namespace fs = std::filesystem;
 
@@ -14,7 +15,7 @@ struct ValidationResult
     std::string filename;
     size_t totalDigits;
     size_t trailingZeros;
-    int digitSum;
+    long long digitSum; // 改为 long long 防止溢出
 };
 
 // 计算末尾0的个数
@@ -35,10 +36,10 @@ size_t countTrailingZeros(const std::string &number)
     return count;
 }
 
-// 计算数位之和
-int calculateDigitSum(const std::string &number)
+// 计算数位之和 (使用 long long)
+long long calculateDigitSum(const std::string &number)
 {
-    int sum = 0;
+    long long sum = 0; // 改为 long long
     for (char c : number)
     {
         if (c >= '0' && c <= '9')
@@ -49,19 +50,28 @@ int calculateDigitSum(const std::string &number)
     return sum;
 }
 
-// 验证单个文件
+// 验证单个文件 (优化读取速度)
 ValidationResult validateFile(const fs::path &filePath)
 {
-    // 读取文件内容
-    std::ifstream file(filePath);
+    // 更快的方式：一次性读取整个文件
+    std::ifstream file(filePath, std::ios::binary);
     if (!file.is_open())
     {
         throw std::runtime_error("无法打开文件: " + filePath.string());
     }
 
-    std::string number;
-    file >> number; // 假设文件只包含数字，没有空格
+    // 使用 stringstream 快速读取全部内容
+    std::ostringstream oss;
+    oss << file.rdbuf();
+    std::string number = oss.str();
     file.close();
+
+    // 移除所有空白字符（换行符、空格等）
+    number.erase(
+        std::remove_if(number.begin(), number.end(),
+                       [](unsigned char c)
+                       { return std::isspace(c); }),
+        number.end());
 
     // 计算校验值
     ValidationResult result;
@@ -119,17 +129,27 @@ int main()
             return 1;
         }
 
-        // 处理每个文件
+        // 处理每个文件并显示进度
         std::vector<ValidationResult> results;
-        for (const auto &filePath : files)
+        const size_t totalFiles = files.size();
+
+        for (size_t i = 0; i < totalFiles; ++i)
         {
+            const auto &filePath = files[i];
+
+            // 显示进度（在同一行更新）
+            std::cout << "\r处理进度: " << std::setw(3) << (i + 1) << "/" << totalFiles
+                      << " [" << std::setw(3) << (i + 1) * 100 / totalFiles << "%] "
+                      << "当前文件: " << filePath.filename().string()
+                      << std::flush;
+
             try
             {
                 ValidationResult result = validateFile(filePath);
                 results.push_back(result);
 
-                // 输出到控制台
-                std::cout << "处理完成: " << result.filename << std::endl;
+                // 输出到控制台（新行）
+                std::cout << std::endl; // 换行，避免覆盖进度信息
                 std::cout << "  总位数: " << result.totalDigits << std::endl;
                 std::cout << "  末尾0个数: " << result.trailingZeros << std::endl;
                 std::cout << "  数位之和: " << result.digitSum << std::endl;
@@ -143,6 +163,7 @@ int main()
             }
             catch (const std::exception &e)
             {
+                std::cout << std::endl; // 换行，避免覆盖进度信息
                 std::cerr << "处理文件 " << filePath.filename() << " 时出错: " << e.what() << std::endl;
                 report << "文件: " << filePath.filename() << "\n";
                 report << "错误: 无法处理该文件\n\n";
@@ -150,7 +171,8 @@ int main()
         }
 
         report.close();
-        std::cout << "\n验证完成！报告已保存到 " << outputFile << std::endl;
+
+        std::cout << "\n\n验证完成！报告已保存到 " << outputFile << std::endl;
         std::cout << "共处理了 " << results.size() << " 个文件" << std::endl;
 
         return 0;

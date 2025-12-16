@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # 统一默认参数（所有程序都使用这个参数）
-DEFAULT_ARGS="104000"
+DEFAULT_ARGS="100004000"
 
 # ==================== 黑名单配置 ====================
 # 在此列出需要跳过的程序名（用空格分隔）
-BLACKLIST=("cgbn_simple" "cgbn_full" "cgbn_improved" "fft_basic" "fft_v1" "validate")
+BLACKLIST=("cgbn_simple" "cgbn_full" "cgbn_improved" "fft_basic" "fft_v1" "gmp_split_recursive" "validate")
 
 # 检查程序是否在黑名单中
 in_blacklist() {
@@ -105,3 +105,5 @@ echo "所有测试完成"
 echo "输出文件: test/output/"
 echo "性能文件: test/statistic/"
 echo "汇总报告: test/statistic/summary_report.txt"
+echo "开始数据检验"
+./build/validate

@@ -12,8 +12,8 @@
 using namespace std;
 using namespace chrono;
 
-const long long BASE = 100; // 压位基数 10^9
-const int BASE_DIGITS = 2;  // 每个元素9位十进制数
+const long long BASE = 100; // 压位基数 10^2
+const int BASE_DIGITS = 2;  // 每个元素2位十进制数
 
 using Complex = complex<long double>;
 const double PI = acos(-1.0);
