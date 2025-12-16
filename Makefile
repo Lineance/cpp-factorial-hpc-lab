@@ -11,10 +11,10 @@ TARGETS = cgbn_full \
           gmp_split_recursive \
           gmp_mpz_fac_ui \
           gmp_prime_swing \
-          generate_swing_table \
           gmp_split_recursive_thread \
           fft_basic \
-          fft_v1
+          fft_v1 \
+		  validate
 
 # 编译器优化标志
 OPTIMIZATION = -O3 -DNDEBUG
@@ -42,13 +42,15 @@ CUDA_OPTIMIZATIONS = -O3 --use_fast_math -ftz=true -prec-div=false -prec-sqrt=fa
 # 链接时优化
 LDFLAGS_OPTIMIZATIONS = -flto=auto -fuse-ld=gold -Wl,-O3 -Wl,--as-needed
 
-MAKE_TARGETS = gmp_split_recursive \
-          gmp_mpz_fac_ui \
-          gmp_split_recursive_thread \
-          fft_basic \
-          fft_v1
+# MAKE_TARGETS = gmp_split_recursive \
+#           gmp_mpz_fac_ui \
+#           gmp_split_recursive_thread \
+#           fft_basic \
+#           fft_v1 \ 
+# 		  gmp_prime_swing \
 
-all: $(MAKE_TARGETS)
+
+all: $(TARGETS)
 
 $(BUILD):
 	mkdir -p $@
