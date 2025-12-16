@@ -1,4 +1,7 @@
-﻿// （添加并行）
+﻿/**
+ * @author     xcx114514
+ */
+
 #include <fstream>
 #include <iostream>
 #include <vector>

@@ -1,5 +1,5 @@
 ---
-author: LengA, Lensit
+author: LengA
 ---
 
 ## 阶乘计算算法分析

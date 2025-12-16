@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# /**
+#  * @author     Lensit
+#  */
+
+
 # 统一默认参数（所有程序都使用这个参数）
 DEFAULT_ARGS="100004000"
 

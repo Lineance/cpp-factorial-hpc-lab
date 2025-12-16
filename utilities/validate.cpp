@@ -1,3 +1,7 @@
+/**
+ * @author     Lensit
+ */
+
 #include <iostream>
 #include <fstream>
 #include <string>

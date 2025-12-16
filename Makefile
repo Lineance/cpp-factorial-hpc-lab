@@ -1,3 +1,7 @@
+# /**
+#  * @author     Lensit
+#  */
+
 BUILD = build
 SRC = src
 

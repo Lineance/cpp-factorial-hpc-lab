@@ -1,7 +1,5 @@
 /**
  * @author     Lensit
- * @optimized  融合split的分级加速方法（修复编译错误）
- * @brief      完整版CGBN大数阶乘计算（保持full架构）
  */
 
 #include <iostream>

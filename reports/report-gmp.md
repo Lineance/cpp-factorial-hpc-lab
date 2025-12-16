@@ -1,5 +1,5 @@
 ---
-author: pieceofcorn, Lensit
+author: pieceofcorn
 ---
 
 ## GMP直接实现
