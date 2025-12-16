@@ -241,7 +241,24 @@ public:
 
  
 };
-// 新增的分块计算阶乘函数（使用流式合并）
+//分治法合并块
+static HugeInteger mergeBlocksDivideConquer(const vector<HugeInteger>& blocks, int left, int right) {
+    if (left == right) {
+        return blocks[left];  // 只有一个块，直接返回
+    }
+    if (left + 1 == right) {
+        return blocks[left] * blocks[right];  // 两个块，直接相乘
+    }
+        
+    int mid = (left + right) / 2;
+    // 递归合并左半部分和右半部分
+    HugeInteger left_merged = mergeBlocksDivideConquer(blocks, left, mid);
+    HugeInteger right_merged = mergeBlocksDivideConquer(blocks, mid + 1, right);
+        
+    return left_merged * right_merged;  // 合并左右结果
+
+    }
+// 分块计算阶乘函数
 HugeInteger factorialWithBlocks(int n, int block_size = 500000) {
     if (n <= 1) {
         return HugeInteger(1);
@@ -257,6 +274,8 @@ HugeInteger factorialWithBlocks(int n, int block_size = 500000) {
     
     // 使用流式合并：边计算边合并，减少内存占用
     HugeInteger result(1);
+    vector<HugeInteger> blocks;
+    blocks.reserve(num_blocks+1);
     
     // 计算并合并每个块
     for (int i = 0; i < num_blocks; ++i) {
@@ -266,30 +285,31 @@ HugeInteger factorialWithBlocks(int n, int block_size = 500000) {
         auto block_start = high_resolution_clock::now();
         
         // 计算当前块的乘积
-        HugeInteger block = HugeInteger::factorialDivideConquer(start, end);
+        blocks[i] = HugeInteger::factorialDivideConquer(start, end);
         
         auto block_end = high_resolution_clock::now();
         auto block_duration = duration_cast<milliseconds>(block_end - block_start).count();
-        
-        // 立即合并到累积结果中（流式合并）
-        auto merge_start = high_resolution_clock::now();
-        result = result * block;  // 使用已有的乘法操作符
-        auto merge_end = high_resolution_clock::now();
-        
-        auto merge_duration = duration_cast<milliseconds>(merge_end - merge_start).count();
-        
-        // 显示进度和耗时
-        double progress = (i + 1) * 100.0 / num_blocks;
         cout << fixed << setprecision(1)
              << "块 " << (i + 1) << "/" << num_blocks 
-             << " (" << progress << "%): " 
-             << start << "-" << end 
-             << " [计算:" << block_duration << "ms, 合并:" << merge_duration << "ms]" << endl;
+             << " [计算:" << block_duration << "ms]" << endl;       
+    }
+    
+    cout <<"所有块计算完成，开始合并块..." << endl;
+    auto merge_start = high_resolution_clock::now();
+    result=mergeBlocksDivideConquer(blocks, 0, num_blocks - 1);
+    auto merge_end = high_resolution_clock::now();
         
-        // 可以在这里检查内存使用情况（可选）
+    auto merge_duration = duration_cast<milliseconds>(merge_end - merge_start).count();
+    cout << fixed << setprecision(1)
+         << "合并块 "
+         << " [计算:" << merge_duration << "ms]" << endl;
+       
+        // 显示进度和耗时
+        
+        // 可以在这里检查内存使用情况
         // size_t mem_usage = result.estimateMemoryUsage();
         // cout << "当前内存使用: " << mem_usage / 1024 << "KB" << endl;
-    }
+    
     
     auto end_total = high_resolution_clock::now();
     auto total_time = duration_cast<milliseconds>(end_total - start_total).count();
@@ -319,10 +339,8 @@ ostream &operator<<(ostream &os, const HugeInteger &a)
     return os;
 }
 
-
-// 修改3: 修改main函数以支持分块计算选项（约390行）
 int main(int argc, char* argv[]) {
-    // 修改命令行参数解析，支持可选的分块参数
+    // 支持可选的分块参数
     if (argc != 2 && argc != 3) {
         cerr << "用法: " << argv[0] << " <n> [块大小]" << endl;
         cerr << "示例: " << argv[0] << " 1000" << endl;
