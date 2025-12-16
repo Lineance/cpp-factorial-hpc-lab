@@ -250,7 +250,7 @@ ostream &operator<<(ostream &os, const HugeInteger &a)
 }
 
 // 计算n的阶乘，支持分治优化
-HugeInteger factorial(int n, bool useDivideConquer = false)
+HugeInteger factorial(int n)
 {
     if (n < 0)
     {
@@ -262,86 +262,67 @@ HugeInteger factorial(int n, bool useDivideConquer = false)
         return HugeInteger(1);
     }
 
-    if (useDivideConquer)
-    {
-        return HugeInteger::factorialDivideConquer(1, n);
-    }
-    else
-    {
-        // 顺序相乘（用于对比）
-        HugeInteger result(1);
-        for (int i = 2; i <= n; ++i)
-        {
-            result = result * HugeInteger(i);
-        }
-        return result;
-    }
+     return HugeInteger::factorialDivideConquer(1, n);
+    
+    
 }
 
-int main()
-{
-    int test_n;
-    cout << "请输入要计算阶乘的非负整数: ";
-    cin >> test_n;
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        cerr << "用法: " << argv[0] << " <n>" << endl;
+        cerr << "示例: " << argv[0] << " 1000" << endl;
+        return 1;
+    }
+    
+    int n;
+    try {
+        n = stoi(argv[1]);
+    } catch (const exception& e) {
+        cerr << "错误: 参数必须是整数" << endl;
+        return 1;
+    }
+    
+    if (n < 0) {
+        cerr << "错误: 阶乘仅支持非负整数" << endl;
+        return 1;
+    }
 
-    char useDC;
-    cout << "是否使用分治法优化? (y/n): ";
-    cin >> useDC;
-    bool useDivideConquer = (useDC == 'y' || useDC == 'Y');
-
-    try
-    {
+    try {
         auto start = high_resolution_clock::now();
-        HugeInteger fact = factorial(test_n, useDivideConquer);
+        HugeInteger fact = factorial(n);
         auto end = high_resolution_clock::now();
 
         auto duration_ms = duration_cast<milliseconds>(end - start).count();
         auto duration_s = duration_ms / 1000.0;
 
-        cout << "\n"
-             << test_n << "! = " << endl;
-        // 如果结果太大，只输出前部分和后部分
+        cout << n << "! = " << endl;
         stringstream ss;
         ss << fact;
         string resultStr = ss.str();
 
-        if (resultStr.length() <= 100)
-        {
+        if (resultStr.length() <= 100) {
             cout << resultStr << endl;
-        }
-        else
-        {
-            // 输出前50位和后50位
-            cout << resultStr.substr(0, 50) << "..." << resultStr.substr(resultStr.length() - 50) << endl;
+        } else {
+            cout << resultStr.substr(0, 50) << "..." 
+                 << resultStr.substr(resultStr.length() - 50) << endl;
         }
 
-        cout << "\n计算耗时: " << duration_ms << " 毫秒 (" << fixed << setprecision(3) << duration_s << " 秒)" << endl;
+        cout << "\n计算耗时: " << duration_ms << " 毫秒 (" 
+             << fixed << setprecision(3) << duration_s << " 秒)" << endl;
 
-        // 显示位数信息
         size_t numChunks = fact.getNumChunks();
         size_t decimalDigits = fact.getDecimalDigits();
 
-        cout << "结果使用 " << numChunks << " 个压位单元 (每个单元" << BASE_DIGITS << "位)" << endl;
+        cout << "压位单元: " << numChunks << " 个 (每个" << BASE_DIGITS << "位)" << endl;
         cout << "十进制位数: " << decimalDigits << " 位" << endl;
 
-        // 计算平均每个压位单元的使用率
-        if (numChunks > 0)
-        {
-            double avgUsage = decimalDigits * 1.0 / (numChunks * BASE_DIGITS) * 100;
-            cout << "平均存储效率: " << fixed << setprecision(1) << avgUsage << "%" << endl;
+        if (numChunks > 0) {
+            double avgUsage = decimalDigits * 100.0 / (numChunks * BASE_DIGITS);
+            cout << "存储效率: " << fixed << setprecision(1) << avgUsage << "%" << endl;
         }
-    }
-    catch (const invalid_argument &e)
-    {
-        cout << "错误: " << e.what() << endl;
-    }
-    catch (const out_of_range &e)
-    {
-        cout << "数值超出范围: " << e.what() << endl;
-    }
-    catch (const exception &e)
-    {
-        cout << "发生异常: " << e.what() << endl;
+    } catch (const exception& e) {
+        cerr << "错误: " << e.what() << endl;
+        return 1;
     }
 
     return 0;
