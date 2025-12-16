@@ -5,7 +5,9 @@ DEFAULT_ARGS="1000"
 
 # 创建输出目录（如果不存在）
 rm -f -r test/output
+rm -f -r test/result
 mkdir -p test/output
+mkdir -p test/result
 
 # 检查build目录是否存在
 if [ ! -d "build" ]; then
